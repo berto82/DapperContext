@@ -2,6 +2,7 @@
 Imports BertoSoftware.Context.Configuration
 Imports BertoSoftware.Context.Tools
 Imports BertoSoftware.Context.Tools.Audit
+Imports Microsoft.Data
 
 Public Class DataExample
 
@@ -22,6 +23,8 @@ Public Class DataExample
         Select Case connectionType
             Case ConnectionType.SQLServer
                 ConnectToSQLServer(enableAudit)
+                ConnectToSQLServerCustomConnection(enableAudit)
+                ConnectToSQLServerCustomContextConnection()
             Case ConnectionType.MySQL
                 ConnectToMySQL(enableAudit)
             Case ConnectionType.PostgreSQL
@@ -49,6 +52,41 @@ Public Class DataExample
         End If
 
     End Sub
+
+    Private Sub ConnectToSQLServerCustomConnection(enableAudit As Boolean)
+
+        Dim cnBuilder As New SqlClient.SqlConnectionStringBuilder With {
+            .DataSource = ".",
+            .InitialCatalog = "TestDB",
+            .IntegratedSecurity = True,
+            .TrustServerCertificate = True
+        }
+
+        DapperContext.Settings = ContextConfiguration.CreateNew.WithCustomConnectionString(cnBuilder.ConnectionString).Build
+
+        If enableAudit = False Then
+            ctx = New DapperContextSqlServer
+        Else
+            ctx = New DapperAuditContextSqlServer
+        End If
+
+    End Sub
+
+    Private Sub ConnectToSQLServerCustomContextConnection()
+
+        Dim cnBuilder As New SqlClient.SqlConnectionStringBuilder With {
+        .DataSource = ".",
+        .InitialCatalog = "TestDB",
+        .IntegratedSecurity = True,
+        .TrustServerCertificate = True
+    }
+
+        DapperContext.Settings = ContextConfiguration.CreateNew.WithCustomConnectionString(cnBuilder.ConnectionString).Build
+
+        ctx = New CustomContext
+
+    End Sub
+
 
     Private Sub ConnectToMySQL(enableAudit As Boolean)
 

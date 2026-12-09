@@ -1,4 +1,3 @@
-Imports System.Data
 Imports System.Data.Common
 Imports Dapper
 Imports Microsoft.Data.SqlClient
@@ -18,6 +17,10 @@ Namespace Context.Tools
 
                 If cnStringBuilder.TryGetValue("provider connection string", efConnectionString) = True Then
                     cnStringBuilder.ConnectionString = CStr(efConnectionString)
+                End If
+
+                If cnStringBuilder.ContainsKey("TrustServerCertificate") = False Then
+                    cnStringBuilder.Add("TrustServerCertificate", True)
                 End If
 
                 Me.Connection = New SqlConnection

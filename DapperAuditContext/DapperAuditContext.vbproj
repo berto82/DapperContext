@@ -1,8 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <RootNamespace>BertoSoftware</RootNamespace>
-    <TargetFrameworks>net48;netstandard2.0;net8.0;net9.0;net10.0</TargetFrameworks>
-    <OptionStrict>On</OptionStrict>
     <Title>DapperAuditContext</Title>
     <Description>A simple collections of functions and method for CRUD operation in Dapper for generic item with an integrated audit system.</Description>
     <Copyright>2025 Roberto Faccani</Copyright>
@@ -40,7 +37,7 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CompareNETObjects" Version="4.84.0" />
+    <PackageReference Include="CompareNETObjects" Version="4.85.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DapperContext\DapperContext.vbproj" />
