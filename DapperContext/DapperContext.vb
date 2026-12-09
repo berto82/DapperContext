@@ -34,7 +34,6 @@ Namespace Context.Tools
             If _Settings Is Nothing Then
                 _Settings = ContextConfiguration.CreateNew.Build
             End If
-
         End Sub
 
         Protected Friend Sub Connect()
@@ -62,53 +61,42 @@ Namespace Context.Tools
             Dim cnString As String = Nothing
 
             Try
-
                 Select Case _Settings.SettingsMode
+                    Case SettingFileMode.None
+                        cnString = _Settings.ConnectionString
                     Case SettingFileMode.NET4x
+                        Dim doc As New XmlDocument
 
-                        If _Settings.ConnectionString = String.Empty Then
-                            Dim doc As New XmlDocument
-
-                            If _Settings.CustomConfigurationFile = String.Empty Then
-                                doc.Load($"{AppContext.BaseDirectory}{Assembly.GetEntryAssembly.GetName.Name}.exe.config")
-                            Else
-                                doc.Load($"{_Settings.CustomConfigurationFile}")
-                            End If
-
-                            Dim cnStringNode As XmlNode = doc.SelectSingleNode("//connectionStrings")
-                            Dim configSourceAttribute As XmlAttribute = cnStringNode.Attributes("configSource")
-
-                            If configSourceAttribute Is Nothing Then
-                                cnStringNode = cnStringNode.SelectSingleNode($"add[@name=""{_Settings.ConnectionName}""]/@connectionString")
-                            Else
-                                If _Settings.CustomConfigurationFile = String.Empty Then
-                                    doc.Load($"{AppContext.BaseDirectory}{configSourceAttribute.Value}")
-                                Else
-                                    doc.Load($"{IO.Path.GetDirectoryName(_Settings.CustomConfigurationFile)}\{configSourceAttribute.Value}")
-                                End If
-
-                                cnStringNode = doc.SelectSingleNode($"//connectionStrings/add[@name=""{_Settings.ConnectionName}""]/@connectionString")
-                            End If
-
-                            cnString = cnStringNode?.Value
+                        If _Settings.CustomConfigurationFile = String.Empty Then
+                            doc.Load($"{AppContext.BaseDirectory}{Assembly.GetEntryAssembly.GetName.Name}.exe.config")
                         Else
-                            cnString = _Settings.ConnectionString
+                            doc.Load($"{_Settings.CustomConfigurationFile}")
                         End If
 
+                        Dim cnStringNode As XmlNode = doc.SelectSingleNode("//connectionStrings")
+                        Dim configSourceAttribute As XmlAttribute = cnStringNode.Attributes("configSource")
+
+                        If configSourceAttribute Is Nothing Then
+                            cnStringNode = cnStringNode.SelectSingleNode($"add[@name=""{_Settings.ConnectionName}""]/@connectionString")
+                        Else
+                            If _Settings.CustomConfigurationFile = String.Empty Then
+                                doc.Load($"{AppContext.BaseDirectory}{configSourceAttribute.Value}")
+                            Else
+                                doc.Load($"{IO.Path.GetDirectoryName(_Settings.CustomConfigurationFile)}\{configSourceAttribute.Value}")
+                            End If
+
+                            cnStringNode = doc.SelectSingleNode($"//connectionStrings/add[@name=""{_Settings.ConnectionName}""]/@connectionString")
+                        End If
+
+                        cnString = cnStringNode?.Value
                     Case SettingFileMode.NETCore
-
-                        If _Settings.ConnectionString = String.Empty Then
-                            If _Settings.CustomConfigurationFile = String.Empty Then
-                                cnString = New ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json").Build.GetConnectionString(_Settings.ConnectionName)
-                            Else
-                                cnString = New ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile(_Settings.CustomConfigurationFile).Build.GetConnectionString(_Settings.ConnectionName)
-                            End If
+                        If _Settings.CustomConfigurationFile = String.Empty Then
+                            cnString = New ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile("appsettings.json").Build.GetConnectionString(_Settings.ConnectionName)
                         Else
-                            cnString = _Settings.ConnectionString
+                            cnString = New ConfigurationBuilder().SetBasePath(AppContext.BaseDirectory).AddJsonFile(_Settings.CustomConfigurationFile).Build.GetConnectionString(_Settings.ConnectionName)
                         End If
-
-
                 End Select
+
             Catch ex As Exception
                 Throw
             End Try
@@ -784,6 +772,49 @@ Namespace Context.Tools
             Return result
 
         End Function
+
+        ''' <summary>
+        ''' Get all records from the view corresponding to the specified type T.
+        ''' </summary>
+        ''' <typeparam name="T"></typeparam>
+        ''' <returns></returns>
+        Public Overridable Function View(Of T As Class)() As IEnumerable(Of T)
+            Dim result As IEnumerable(Of T)
+
+            Me.Connect()
+
+            Try
+                result = Me.Connection.Query(Of T)($"SELECT * FROM [{GetType(T).Name}]")
+            Catch ex As Exception
+                Throw
+            Finally
+                Me.Disconnect()
+            End Try
+
+            Return result
+        End Function
+
+        ''' <summary>
+        ''' Get all records from the view corresponding to the specified type T asynchronously.
+        ''' </summary>
+        ''' <typeparam name="T"></typeparam>
+        ''' <returns></returns>
+        Public Overridable Async Function ViewAsync(Of T As Class)() As Task(Of IEnumerable(Of T))
+            Dim result As IEnumerable(Of T)
+
+            Me.Connect()
+
+            Try
+                result = Await Me.Connection.QueryAsync(Of T)($"SELECT * FROM [{GetType(T).Name}]")
+            Catch ex As Exception
+                Throw
+            Finally
+                Me.Disconnect()
+            End Try
+
+            Return result
+        End Function
+
 
         Protected Friend Shared Function GetKeyFieldValue(Of TEntity As Class)(entity As TEntity) As Object
 
