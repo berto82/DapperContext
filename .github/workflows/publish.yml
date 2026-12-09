@@ -23,10 +23,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore .\DapperContext.slnx
 
       - name: Build
-        run: dotnet build -c Release --no-restore
+        run: dotnet build .\DapperContext.slnx -c Release --no-restore
 
       - name: Pack
         run: dotnet pack .\DapperContext.slnx -c Release --no-build -o artifacts
