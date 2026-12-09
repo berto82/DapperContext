@@ -40,6 +40,7 @@
         End Function
 
         Public Function WithCustomConnectionString(connectionstring As String) As IContextConfigurationBuilder Implements IContextConfigurationBuilder.WithCustomConnectionString
+            _SettingsMode = SettingFileMode.None
             _ConnectionString = connectionstring
             Return Me
         End Function
