@@ -43,7 +43,7 @@ Public Class DataExample
 
     Private Sub ConnectToSQLServer(enableAudit As Boolean)
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("DefaultConnection").Build
+        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("DefaultConnection").Build()
 
         If enableAudit = False Then
             ctx = New DapperContextSqlServer
@@ -62,12 +62,10 @@ Public Class DataExample
             .TrustServerCertificate = True
         }
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.WithCustomConnectionString(cnBuilder.ConnectionString).Build
-
         If enableAudit = False Then
-            ctx = New DapperContextSqlServer
+            ctx = New DapperContextSqlServer(cnBuilder.ConnectionString)
         Else
-            ctx = New DapperAuditContextSqlServer
+            ctx = New DapperAuditContextSqlServer(cnBuilder.ConnectionString)
         End If
 
     End Sub
@@ -80,17 +78,14 @@ Public Class DataExample
         .IntegratedSecurity = True,
         .TrustServerCertificate = True
     }
-
-        DapperContext.Settings = ContextConfiguration.CreateNew.WithCustomConnectionString(cnBuilder.ConnectionString).Build
-
-        ctx = New CustomContext
+        ctx = New CustomContext(cnBuilder.ConnectionString)
 
     End Sub
 
 
     Private Sub ConnectToMySQL(enableAudit As Boolean)
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("MySqlConnection").Build
+        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("MySqlConnection").Build()
 
         If enableAudit = False Then
             ctx = New DapperContextMySql
@@ -101,7 +96,7 @@ Public Class DataExample
 
     Private Sub ConnectToSQLite(enableAudit As Boolean)
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("SQLiteConnection").Build
+        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("SQLiteConnection").Build()
 
         If enableAudit = False Then
             ctx = New DapperContextSQLite
@@ -113,7 +108,7 @@ Public Class DataExample
 
     Private Sub ConnectToPostgreSQL(enableAudit As Boolean)
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("PostgreSQLConnection").Build
+        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("PostgreSQLConnection").Build()
 
         If enableAudit = False Then
             ctx = New DapperContextPostgreSQL
@@ -124,7 +119,7 @@ Public Class DataExample
 
     Private Sub ConnectToFirebird(enableAudit As Boolean)
 
-        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("FirebirdConnection").Build
+        DapperContext.Settings = ContextConfiguration.CreateNew.UseSettingsFileMode(SettingFileMode.NETCore).WithConnectionName("FirebirdConnection").Build()
 
         If enableAudit = False Then
             ctx = New DapperContextFirebird
