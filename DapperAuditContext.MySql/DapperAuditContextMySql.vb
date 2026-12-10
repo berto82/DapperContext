@@ -13,12 +13,10 @@ Namespace Context.Tools.Audit
 
             Try
                 Dim cnString As String = GetConnectionString()
-
                 Dim cnStringBuilder As New MySqlConnectionStringBuilder(cnString)
 
-                Me.Connection = New MySqlConnection(cnString)
+                Me.Connection = New MySqlConnection
                 Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
-
                 Me.Connect()
 
                 If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
@@ -28,12 +26,33 @@ Namespace Context.Tools.Audit
                         Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
                         Execute(scriptCreateDB)
                     End If
-
                 End If
 
             Catch ex As Exception
                 Throw
             End Try
+        End Sub
+
+        Public Sub New(connectionString As String)
+            Try
+                Dim cnStringBuilder As New MySqlConnectionStringBuilder(connectionString)
+
+                Me.Connection = New MySqlConnection
+                Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+                Me.Connect()
+
+                If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
+                    Dim result = Query($"SELECT * FROM information_schema.TABLES WHERE TABLE_SCHEMA = @p0 AND TABLE_NAME = @p1", New With {.p0 = cnStringBuilder.Database, .p1 = AuditSettings.TableName.ToLower})
+
+                    If result.Count = 0 Then
+                        Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
+                        Execute(scriptCreateDB)
+                    End If
+                End If
+            Catch ex As Exception
+                Throw
+            End Try
+
         End Sub
 
         ''' <summary>

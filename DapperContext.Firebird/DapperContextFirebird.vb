@@ -1,4 +1,3 @@
-Imports BertoSoftware.Context.Tools
 Imports FirebirdSql.Data.FirebirdClient
 
 Namespace Context.Tools
@@ -6,14 +5,27 @@ Namespace Context.Tools
         Inherits DapperContext
 
         Public Sub New()
-            Dim cnString As String = GetConnectionString()
+            Try
+                Dim cnString As String = GetConnectionString()
+                Dim cnStringBuilder As New FbConnectionStringBuilder(cnString)
 
-            Dim cnStringBuilder As New FbConnectionStringBuilder(cnString)
+                Me.Connection = New FbConnection()
+                Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
+        End Sub
 
-            Me.Connection = New FbConnection(cnString)
-            Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+        Public Sub New(connectionString As String)
 
-            Me.Connect()
+            Try
+                Me.Connection = New FbConnection()
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
 
         End Sub
 

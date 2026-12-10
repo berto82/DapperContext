@@ -10,24 +10,47 @@ Namespace Context.Tools.Audit
 
         Public Sub New()
 
-            Dim cnString As String = GetConnectionString()
+            Try
+                Dim cnString As String = GetConnectionString()
+                Dim cnStringBuilder As New SqliteConnectionStringBuilder(cnString)
 
-            Dim cnStringBuilder As New SqliteConnectionStringBuilder(cnString)
+                Me.Connection = New SqliteConnection
+                Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+                Me.Connect()
 
-            Me.Connection = New SqliteConnection(cnString)
-            Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+                If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
+                    Dim result = Query("SELECT 1 FROM sqlite_master WHERE type='table' AND name = @p0", New With {.p0 = AuditSettings.TableName})
 
-            Me.Connect()
+                    If result.Count = 0 Then
+                        Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
+                        Execute(scriptCreateDB)
+                    End If
 
-            If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
-                Dim result = Query("SELECT 1 FROM sqlite_master WHERE type='table' AND name = @p0", New With {.p0 = AuditSettings.TableName})
-
-                If result.Count = 0 Then
-                    Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
-                    Execute(scriptCreateDB)
                 End If
+            Catch ex As Exception
+                Throw
+            End Try
 
-            End If
+        End Sub
+
+        Public Sub New(connectionString As String)
+
+            Try
+                Me.Connection = New SqliteConnection
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
+
+                If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
+                    Dim result = Query("SELECT 1 FROM sqlite_master WHERE type='table' AND name = @p0", New With {.p0 = AuditSettings.TableName})
+
+                    If result.Count = 0 Then
+                        Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
+                        Execute(scriptCreateDB)
+                    End If
+                End If
+            Catch ex As Exception
+                Throw
+            End Try
         End Sub
 
         ''' <summary>
