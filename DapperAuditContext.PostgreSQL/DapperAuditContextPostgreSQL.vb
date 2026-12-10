@@ -1,4 +1,3 @@
-Imports System.Data
 Imports System.IO
 Imports System.Reflection
 Imports BertoSoftware.Context.Configuration
@@ -18,7 +17,6 @@ Namespace Context.Tools.Audit
 
                 Me.Connection = New NpgsqlConnection
                 Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
-
                 Me.Connect()
 
                 If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
@@ -28,14 +26,33 @@ Namespace Context.Tools.Audit
                         Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
                         Execute(scriptCreateDB)
                     End If
-
                 End If
-
 
             Catch ex As Exception
                 Throw
             End Try
 
+        End Sub
+
+        Public Sub New(connectionString As String)
+
+            Try
+                Me.Connection = New NpgsqlConnection
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
+
+                If AuditSettings.StoreLogMode = AuditStoreMode.Database Then
+                    Dim result = Query($"SELECT * FROM pg_tables WHERE schemaname = 'public' AND tablename = @p0", New With {.p0 = AuditSettings.TableName})
+
+                    If result.Count = 0 Then
+                        Dim scriptCreateDB As String = GetFromResources("AuditTable.sql")
+                        Execute(scriptCreateDB)
+                    End If
+                End If
+
+            Catch ex As Exception
+                Throw
+            End Try
         End Sub
 
         ''' <summary>
