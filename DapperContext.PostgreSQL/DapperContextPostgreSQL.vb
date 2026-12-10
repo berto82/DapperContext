@@ -15,13 +15,21 @@ Namespace Context.Tools.Audit
 
                 Me.Connection = New NpgsqlConnection
                 Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
-
                 Me.Connect()
-
             Catch ex As Exception
                 Throw
             End Try
 
+        End Sub
+
+        Public Sub New(connectionString As String)
+            Try
+                Me.Connection = New NpgsqlConnection
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
         End Sub
 
         ''' <summary>

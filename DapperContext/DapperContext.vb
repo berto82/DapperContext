@@ -815,7 +815,6 @@ Namespace Context.Tools
             Return result
         End Function
 
-
         Protected Friend Shared Function GetKeyFieldValue(Of TEntity As Class)(entity As TEntity) As Object
 
             If entity Is Nothing Then
@@ -837,6 +836,45 @@ Namespace Context.Tools
 
             Return keyValue
 
+        End Function
+
+        ''' <summary>
+        ''' 
+        ''' </summary>
+        ''' <typeparam name="TEntity"></typeparam>
+        ''' <param name="self"></param>
+        ''' <returns></returns>
+        Public Function DeepCopy(Of TEntity As Class)(self As TEntity) As TEntity
+            Return DeepCopy(self, False)
+        End Function
+
+        ''' <summary>
+        ''' 
+        ''' </summary>
+        ''' <typeparam name="TEntity"></typeparam>
+        ''' <param name="self"></param>
+        ''' <param name="keepPrimaryKey"></param>
+        ''' <returns></returns>
+        Public Function DeepCopy(Of TEntity As Class)(self As TEntity, keepPrimaryKey As Boolean) As TEntity
+            Dim inst = self.GetType().GetMethod("MemberwiseClone", Reflection.BindingFlags.Instance Or Reflection.BindingFlags.NonPublic)
+            Dim result As TEntity = CType((inst?.Invoke(self, Nothing)), TEntity)
+
+            If keepPrimaryKey = True Then
+                Return result
+            End If
+
+            Dim resultType As Type = result.GetType
+
+            For Each prop As PropertyInfo In resultType.GetProperties
+                Dim keyAttribute As CustomAttributeData = prop.CustomAttributes.Where(Function(x) x.AttributeType.Name = "KeyAttribute").FirstOrDefault
+
+                If keyAttribute IsNot Nothing Then
+                    prop.SetValue(result, Nothing)
+                    Exit For
+                End If
+            Next
+
+            Return result
         End Function
 
 

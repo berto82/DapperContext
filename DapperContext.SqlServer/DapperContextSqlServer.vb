@@ -8,30 +8,23 @@ Namespace Context.Tools
 
         Public Sub New()
             Try
-                Dim cnString As String = GetConnectionString()
-
-                Dim cnStringBuilder As New DbConnectionStringBuilder
-                cnStringBuilder.ConnectionString = cnString
-
-                Dim efConnectionString As Object = Nothing
-
-                If cnStringBuilder.TryGetValue("provider connection string", efConnectionString) = True Then
-                    cnStringBuilder.ConnectionString = CStr(efConnectionString)
-                End If
-
-                If cnStringBuilder.ContainsKey("TrustServerCertificate") = False Then
-                    cnStringBuilder.Add("TrustServerCertificate", True)
-                End If
-
                 Me.Connection = New SqlConnection
-                Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
-
+                Me.Connection.ConnectionString = CreateConnectionString()
                 Me.Connect()
-
             Catch ex As Exception
                 Throw
             End Try
 
+        End Sub
+
+        Public Sub New(connectionString As String)
+            Try
+                Me.Connection = New SqlConnection()
+                Me.Connection.ConnectionString = CreateConnectionString(connectionString)
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
         End Sub
 
         ''' <summary>
@@ -48,6 +41,37 @@ Namespace Context.Tools
             End Try
 
             Return False
+
+        End Function
+
+        Private Function CreateConnectionString() As String
+            Return CreateConnectionString(String.Empty)
+        End Function
+
+        Private Function CreateConnectionString(connectionString As String) As String
+
+            Dim cnString As String = String.Empty
+
+            If String.IsNullOrEmpty(connectionString) Then
+                cnString = GetConnectionString()
+            Else
+                cnString = connectionString
+            End If
+
+            Dim cnStringBuilder As New DbConnectionStringBuilder
+            cnStringBuilder.ConnectionString = cnString
+
+            Dim efConnectionString As Object = Nothing
+
+            If cnStringBuilder.TryGetValue("provider connection string", efConnectionString) = True Then
+                cnStringBuilder.ConnectionString = CStr(efConnectionString)
+            End If
+
+            If cnStringBuilder.ContainsKey("TrustServerCertificate") = False Then
+                cnStringBuilder.Add("TrustServerCertificate", True)
+            End If
+
+            Return cnStringBuilder.ConnectionString
 
         End Function
 

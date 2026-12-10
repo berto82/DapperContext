@@ -17,9 +17,9 @@
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 	<PackageReleaseNotes>
-    v1.2.1
-    - Added support for .NET 11.0
-    - Updated dependencies to latest versions
+    v1.2.2
+    - Add custom connection string parameters on costructor for each providers
+	- Add DeepCopy function
   </PackageReleaseNotes>
   </PropertyGroup>
 </Project>
