@@ -23,13 +23,13 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore .\DapperContext.slnx
+        run: dotnet restore DapperContext.slnx
 
       - name: Build
-        run: dotnet build .\DapperContext.slnx -c Release --no-restore
+        run: dotnet build DapperContext.slnx -c Release --no-restore
 
       - name: Pack
-        run: dotnet pack .\DapperContext.slnx -c Release --no-build -o artifacts
+        run: dotnet pack DapperContext.slnx -c Release --no-build -o artifacts
 
       - name: Publish to NuGet
         run: dotnet nuget push "artifacts/*.nupkg" --source "https://api.nuget.org/v3/index.json" --skip-duplicate
