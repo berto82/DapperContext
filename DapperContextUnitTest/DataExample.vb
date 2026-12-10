@@ -135,6 +135,7 @@ Public Class DataExample
 
         Dim person As Model.Person = GetRecordByID(personID)
 
+
         Console.WriteLine(String.Join(" | ", {person.ID, person.Name, person.Surname}))
 
         Dim lstPerson As List(Of Model.Person) = GetAllRecords()
