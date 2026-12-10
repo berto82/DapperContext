@@ -6,15 +6,27 @@ Namespace Context.Tools
         Inherits DapperContext
 
         Public Sub New()
-            Dim cnString As String = GetConnectionString()
+            Try
+                Dim cnString As String = GetConnectionString()
+                Dim cnStringBuilder As New SqliteConnectionStringBuilder(cnString)
 
-            Dim cnStringBuilder As New SqliteConnectionStringBuilder(cnString)
+                Me.Connection = New SqliteConnection
+                Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
+        End Sub
 
-            Me.Connection = New SqliteConnection(cnString)
-            Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
+        Public Sub New(connectionString As String)
 
-            Me.Connect()
-
+            Try
+                Me.Connection = New SqliteConnection
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
+            Catch ex As Exception
+                Throw
+            End Try
         End Sub
 
         ''' <summary>

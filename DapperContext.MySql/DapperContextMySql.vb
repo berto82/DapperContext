@@ -1,4 +1,3 @@
-Imports System.Data
 Imports Dapper
 Imports MySqlConnector
 
@@ -10,14 +9,23 @@ Namespace Context.Tools
 
             Try
                 Dim cnString As String = GetConnectionString()
-
                 Dim cnStringBuilder As New MySqlConnectionStringBuilder(cnString)
 
-                Me.Connection = New MySqlConnection(cnString)
+                Me.Connection = New MySqlConnection
                 Me.Connection.ConnectionString = cnStringBuilder.ConnectionString
-
                 Me.Connect()
 
+            Catch ex As Exception
+                Throw
+            End Try
+        End Sub
+
+        Public Sub New(connectionString As String)
+
+            Try
+                Me.Connection = New MySqlConnection
+                Me.Connection.ConnectionString = connectionString
+                Me.Connect()
             Catch ex As Exception
                 Throw
             End Try
